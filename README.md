@@ -53,7 +53,7 @@ The dashboard can run **without any backend or database**, for example on GitHub
 | Situation | What you see |
 | --- | --- |
 | Backend running and reachable | **Real data**. Demo login does not work, no dummy data anywhere |
-| No backend (static hosting, or backend stopped) | **Demo mode**: a "Demo" badge in the top bar, the demo login on the sign-in page, and dummy data on every page |
+| No backend (static hosting, or backend stopped) | **Demo mode**: the demo login works, a "Demo" badge shows in the top bar, and every page has dummy data |
 
 On load, the frontend calls `/api/health`. If it answers `{ ok: true }`, every request goes to the real API. If not, requests are answered in the browser by a mock API ([`src/lib/demo/mockApi.ts`](frontend/src/lib/demo/mockApi.ts)) that has the same endpoints and response shapes as the backend. The mock code and data only load in demo mode.
 
@@ -64,7 +64,7 @@ On load, the frontend calls `/api/health`. If it answers `{ ok: true }`, every r
 | Email | `demo@madrasveedu.com` |
 | Password | `Demo@1234` |
 
-The sign-in page shows these values and has a **Use demo login** button. Change them in `frontend/.env`:
+The sign-in page does not display these values; share them with whoever should try the demo. Change them in `frontend/.env`:
 
 ```env
 VITE_DEMO_MODE=auto              # auto | on | off

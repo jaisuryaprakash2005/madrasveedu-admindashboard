@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react'
 import logo from '../assets/logo.png'
 import { ApiError } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { DEMO_EMAIL, DEMO_PASSWORD } from '../lib/demo/config'
 import { useDemoMode } from '../lib/demo/useDemoMode'
 
 export default function Login() {
@@ -13,12 +12,6 @@ export default function Login() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const demo = useDemoMode()
-
-  function fillDemo() {
-    setEmail(DEMO_EMAIL)
-    setPassword(DEMO_PASSWORD)
-    setError('')
-  }
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -39,19 +32,6 @@ export default function Login() {
         <img src={logo} alt="MadrasVeedu.com" className="login-logo" />
         <div className="login-tag">Admin Panel</div>
         <h1>Sign in to review listings</h1>
-        {demo && (
-          <div className="demo-login" role="note">
-            <div className="demo-login-head">
-              <strong>🎭 Demo mode</strong>
-              <span>No backend connected — showing dummy data</span>
-            </div>
-            <dl>
-              <div><dt>Email</dt><dd>{DEMO_EMAIL}</dd></div>
-              <div><dt>Password</dt><dd>{DEMO_PASSWORD}</dd></div>
-            </dl>
-            <button type="button" className="btn btn-ghost btn-sm btn-block" onClick={fillDemo}>Use demo login</button>
-          </div>
-        )}
         <label>
           Admin email
           <input type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />

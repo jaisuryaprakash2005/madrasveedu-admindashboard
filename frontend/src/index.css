@@ -1049,17 +1049,6 @@ td .status + .stack, td .status + a { margin-top: 6px; }
 
 
 /* ─── Demo mode ──────────────────────────────────────────────────── */
-.demo-login {
-  border: 1.5px dashed var(--pink-300); background: var(--pink-50);
-  border-radius: var(--radius-sm); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
-}
-.demo-login-head { display: flex; flex-direction: column; gap: 2px; }
-.demo-login-head strong { color: var(--red); font-size: .9rem; }
-.demo-login-head span { color: var(--muted); font-size: .78rem; }
-.demo-login dl { margin: 0; display: grid; gap: 4px; }
-.demo-login dl div { display: flex; justify-content: space-between; gap: 10px; font-size: .84rem; }
-.demo-login dt { color: var(--muted); }
-.demo-login dd { margin: 0; font-weight: 700; font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; overflow-wrap: anywhere; text-align: right; }
 .demo-badge {
   flex-shrink: 0; font-size: .66rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
   color: var(--amber); background: var(--amber-bg); border: 1px solid color-mix(in srgb, var(--amber) 35%, transparent);
