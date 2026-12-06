@@ -4,6 +4,7 @@ import { NavLink, useLocation } from 'react-router-dom'
 import logoWhite from '../assets/logo-white.png'
 import { api, QUEUE_CHANGED } from '../lib/api'
 import { useAuth } from '../lib/auth'
+import { PUBLIC_SITE_URL } from '../lib/demo/config'
 import { useDemoMode } from '../lib/demo/useDemoMode'
 import type { DashboardStats } from '../lib/types'
 
@@ -128,9 +129,11 @@ export default function Layout({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="sidebar-foot">
-          <a href="http://localhost:5173" target="_blank" rel="noreferrer">
-            ↗ Open public website
-          </a>
+          {PUBLIC_SITE_URL && (
+            <a href={PUBLIC_SITE_URL} target="_blank" rel="noreferrer">
+              ↗ Open public website
+            </a>
+          )}
           <button type="button" className="sidebar-logout" onClick={logout}>⎋ Log out</button>
         </div>
       </aside>

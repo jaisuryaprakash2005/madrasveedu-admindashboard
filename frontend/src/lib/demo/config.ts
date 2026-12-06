@@ -25,6 +25,15 @@ export const DEMO_TOKEN = 'mv-demo-session'
 
 export const DEMO_MODE_EVENT = 'mv:demo-mode'
 
+/** Hosts that only serve static files (no backend possible on the same origin). */
+const STATIC_HOST = /\.(github\.io|pages\.dev|netlify\.app|vercel\.app)$/i
+
+/**
+ * Public website link shown in the sidebar. Set VITE_PUBLIC_SITE_URL for a deployed site;
+ * in local development it falls back to the MV-Website dev server. Empty = link hidden.
+ */
+export const PUBLIC_SITE_URL = String(env.VITE_PUBLIC_SITE_URL || (env.DEV ? 'http://localhost:5173' : '')).trim()
+
 let probe: Promise<boolean> | null = null
 let resolved: boolean | null = null
 
@@ -49,6 +58,9 @@ export function isDemoMode(): Promise<boolean> {
     probe = (async () => {
       if (MODE === 'on' || MODE === 'true' || MODE === '1') return true
       if (MODE === 'off' || MODE === 'false' || MODE === '0') return false
+      // Static hosts such as GitHub Pages can't serve /api on the same site, so skip the
+      // probe there (it would only log a 404 error) unless a backend URL was configured.
+      if (!API_BASE && STATIC_HOST.test(window.location.hostname)) return true
       const up = await backendIsUp()
       if (!up) console.info('[MV-Admin] No backend reachable — running in demo mode with dummy data.')
       return !up

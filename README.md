@@ -55,7 +55,7 @@ The dashboard can run **without any backend or database**, for example on GitHub
 | Backend running and reachable | **Real data**. Demo login does not work, no dummy data anywhere |
 | No backend (static hosting, or backend stopped) | **Demo mode**: the demo login works, a "Demo" badge shows in the top bar, and every page has dummy data |
 
-On load, the frontend calls `/api/health`. If it answers `{ ok: true }`, every request goes to the real API. If not, requests are answered in the browser by a mock API ([`src/lib/demo/mockApi.ts`](frontend/src/lib/demo/mockApi.ts)) that has the same endpoints and response shapes as the backend. The mock code and data only load in demo mode.
+On load, the frontend calls `/api/health` (skipped on static hosts such as `*.github.io`, which can't run a backend, unless `VITE_API_URL` is set). If it answers `{ ok: true }`, every request goes to the real API. If not, requests are answered in the browser by a mock API ([`src/lib/demo/mockApi.ts`](frontend/src/lib/demo/mockApi.ts)) that has the same endpoints and response shapes as the backend. The mock code and data only load in demo mode.
 
 **Demo login** (set in `frontend/.env`):
 
@@ -154,6 +154,7 @@ Copy `backend/.env.example` to `backend/.env` and fill it in:
 | `VITE_MAPBOX_TOKEN` | Mapbox public token for the location picker and map previews |
 | `VITE_API_TARGET` | Optional. Where the dev server proxies `/api` and `/uploads` (default `http://localhost:5001`) |
 | `VITE_DEMO_MODE`, `VITE_DEMO_ADMIN_*`, `VITE_API_URL` | Demo mode settings, see [Demo mode](#demo-mode-frontend-only-dummy-data) |
+| `VITE_PUBLIC_SITE_URL` | Optional. Link for "Open public website" in the sidebar. Hidden on deployed builds when empty; defaults to `http://localhost:5173` in development |
 | `VITE_BASE` | Optional. Sub-path the site is served from (set automatically by the GitHub Pages workflow) |
 
 Never commit `backend/.env` or `frontend/.env.local`; both are ignored by git. `frontend/.env` holds only the demo settings (see the security note under Demo mode). A template is in `frontend/.env.example`.
