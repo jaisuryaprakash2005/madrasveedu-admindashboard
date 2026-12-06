@@ -1,0 +1,54 @@
+# Builds the admin dashboard frontend and publishes it to GitHub Pages as a demo.
+# With no backend behind it, the site runs in demo mode with dummy data.
+#
+# One-time setup:
+#   1. Settings → Pages → Build and deployment → Source: "GitHub Actions".
+#   2. Optional, for maps: Settings → Secrets and variables → Actions → New repository secret
+#      named VITE_MAPBOX_TOKEN with your Mapbox public token (pk.…).
+name: Deploy demo to GitHub Pages
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The local "madrasveedu" workspace link (file:../..) only exists in the full monorepo.
+      - run: npm pkg delete dependencies.madrasveedu && npm install --no-audit --no-fund
+      - run: npm run build
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+          VITE_DEMO_MODE: auto
+          VITE_MAPBOX_TOKEN: ${{ secrets.VITE_MAPBOX_TOKEN }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

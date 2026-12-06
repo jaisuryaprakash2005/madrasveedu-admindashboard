@@ -46,6 +46,61 @@ To test, open the dev server in Chrome, press **F12**, then **Ctrl + Shift + M**
 
 ---
 
+## Demo mode (frontend only, dummy data)
+
+The dashboard can run **without any backend or database**, for example on GitHub Pages, so people can open it and try it with dummy data.
+
+| Situation | What you see |
+| --- | --- |
+| Backend running and reachable | **Real data**. Demo login does not work, no dummy data anywhere |
+| No backend (static hosting, or backend stopped) | **Demo mode**: a "Demo" badge in the top bar, the demo login on the sign-in page, and dummy data on every page |
+
+On load, the frontend calls `/api/health`. If it answers `{ ok: true }`, every request goes to the real API. If not, requests are answered in the browser by a mock API ([`src/lib/demo/mockApi.ts`](frontend/src/lib/demo/mockApi.ts)) that has the same endpoints and response shapes as the backend. The mock code and data only load in demo mode.
+
+**Demo login** (set in `frontend/.env`):
+
+| | |
+| --- | --- |
+| Email | `demo@madrasveedu.com` |
+| Password | `Demo@1234` |
+
+The sign-in page shows these values and has a **Use demo login** button. Change them in `frontend/.env`:
+
+```env
+VITE_DEMO_MODE=auto              # auto | on | off
+VITE_DEMO_ADMIN_NAME=Demo Admin
+VITE_DEMO_ADMIN_EMAIL=demo@madrasveedu.com
+VITE_DEMO_ADMIN_PASSWORD=Demo@1234
+VITE_API_URL=                    # optional: URL of a deployed backend
+```
+
+- `auto` (default): real backend if reachable, otherwise dummy data.
+- `on`: always dummy data, even when a backend is running.
+- `off`: never dummy data. If the backend is down, you get the normal "Unable to reach the admin server" errors.
+
+> **Security:** `VITE_*` values are compiled into the public JavaScript, so anyone can read the demo password. That is fine for a demo, but **never put a real admin password in `frontend/.env`**. Real admin accounts live only in `backend/.env` and the database. The demo session token is rejected by the real backend, so the demo login can never open real data.
+
+**What the dummy data includes:** 23 properties across Chennai (pending, live, rejected, featured; website, app and admin sources), 14 users (one blocked), 3 admins, 16 leads from all four sources, 7 community posts with comments, 5 builders, 3 YouTube links, banners, ads, careers, blogs and guide items. Photos are drawn as SVG illustrations, so nothing is loaded from the network. All names, phones and emails are made up (`@example.com`).
+
+Everything is clickable: approve, reject, feature, edit, delete, add property, block users, add admins, and so on. Changes stay in memory and **reset when the page is reloaded**.
+
+### Publish the demo on GitHub Pages
+
+The workflow [`.github/workflows/deploy-demo.yml`](.github/workflows/deploy-demo.yml) builds `frontend/` and publishes it on every push to `main` or `master`.
+
+1. Push this `MV-Admin` folder to a GitHub repository.
+2. In the repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. Optional, for maps: open **Settings → Secrets and variables → Actions**, click **New repository secret**, name it `VITE_MAPBOX_TOKEN` and paste your Mapbox `pk.` token. Without it the demo still works, only the map previews stay blank.
+4. Push again (or run the workflow from the **Actions** tab). The site appears at `https://<your-username>.github.io/<repo-name>/`.
+
+The build sets `VITE_BASE=/<repo-name>/` so assets and routes work under the repository sub-path, and copies `index.html` to `404.html` so links like `/properties/105` open directly.
+
+`backend/.env` is listed in `.gitignore`, so the database URL, JWT secret and real admin password are not pushed. `frontend/.env` is committed on purpose because it only holds the demo settings. The Mapbox token goes in `frontend/.env.local` on your machine (ignored by git) and in the `VITE_MAPBOX_TOKEN` repository secret for GitHub builds. GitHub's push protection blocks any commit that contains the token.
+
+To try the demo locally without the backend, stop the backend (or set `VITE_DEMO_MODE=on`) and run `npm run dev` in `frontend/`.
+
+---
+
 ## Tech stack
 
 **Frontend:** React 19, React Router 7, TypeScript, Vite, Mapbox GL, plain CSS (one design-system file, no UI framework), oxlint.
@@ -92,14 +147,16 @@ Copy `backend/.env.example` to `backend/.env` and fill it in:
 | `CLOUDINARY_URL` | Optional. When set, uploaded images go to Cloudinary instead of `data/uploads` |
 | `DB_PATH`, `UPLOAD_DIR` | Optional. Default to `../../data/madrasveedu.db` and `../../data/uploads`, shared with the other backends |
 
-Create `frontend/.env` with:
+`frontend/.env` holds the demo settings. Put your Mapbox token in `frontend/.env.local` (not committed):
 
 | Variable | Purpose |
 | --- | --- |
 | `VITE_MAPBOX_TOKEN` | Mapbox public token for the location picker and map previews |
 | `VITE_API_TARGET` | Optional. Where the dev server proxies `/api` and `/uploads` (default `http://localhost:5001`) |
+| `VITE_DEMO_MODE`, `VITE_DEMO_ADMIN_*`, `VITE_API_URL` | Demo mode settings, see [Demo mode](#demo-mode-frontend-only-dummy-data) |
+| `VITE_BASE` | Optional. Sub-path the site is served from (set automatically by the GitHub Pages workflow) |
 
-Never commit real `.env` files.
+Never commit `backend/.env` or `frontend/.env.local`; both are ignored by git. `frontend/.env` holds only the demo settings (see the security note under Demo mode). A template is in `frontend/.env.example`.
 
 ### Run in development
 
@@ -160,6 +217,7 @@ frontend/src/
 │   ├── AnimatedNumber.tsx, StatusBadge.tsx, ConfirmDialog.tsx, RejectDialog.tsx,
 │   ├── UndoToast.tsx, EditPropertyModal.tsx, LocationPickerModal.tsx, PropertyMapPreview.tsx
 ├── lib/                  api client, auth context, theme hook, formatters, CSV export, types
+│   └── demo/             demo mode: backend detection, dummy data, in-browser mock API
 └── pages/                Dashboard, Properties, PropertyReview, AddProperty, Users, Admins,
                           Enquiries, CommunityManager, AdsManager, BuildersManager,
                           SectionManager (careers / blogs / guide), YoutubeManager, Login

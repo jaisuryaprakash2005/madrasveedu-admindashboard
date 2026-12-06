@@ -1,0 +1,18 @@
+# Dependencies & builds
+node_modules/
+dist/
+*.log
+
+# Backend secrets (database URL, JWT secret, admin password) — never commit
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# frontend/.env is committed on purpose: it only holds the demo settings.
+# Tokens go in frontend/.env.local (ignored) and in GitHub repository secrets.
+.env.local
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
